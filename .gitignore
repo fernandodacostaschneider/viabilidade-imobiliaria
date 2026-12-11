@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+saida/
+*.xlsx
+!docs/*.xlsx
+.DS_Store
+.streamlit/secrets.toml
