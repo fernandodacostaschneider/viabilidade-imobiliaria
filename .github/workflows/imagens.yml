@@ -1,0 +1,35 @@
+name: imagens
+
+# Regenera as imagens do README (gráficos e captura do app) e faz o commit.
+# Rodar manualmente em Actions > imagens > Run workflow após mudar premissas ou tema.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependências
+        run: pip install -r requirements.txt playwright
+      - name: Gerar gráficos
+        run: python scripts/gerar_graficos.py
+      - name: Capturar tela do app
+        run: |
+          streamlit run app/streamlit_app.py --server.headless true --server.port 8501 --client.toolbarMode minimal &
+          python scripts/capturar_app.py --url http://localhost:8501 --saida docs/img/app_visao_geral.png
+      - name: Commitar imagens
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/img
+          git diff --cached --quiet && echo "Imagens sem mudança" && exit 0
+          git commit -m "Atualiza imagens do README"
+          git push
