@@ -2,6 +2,8 @@
 
 Motor de viabilidade econômico-financeira para empreendimentos imobiliários: projeta o fluxo de caixa mensal de um lançamento e calcula **TIR, VPL, exposição máxima de caixa, payback e margem**, com e sem financiamento à produção, além da **sensibilidade** às premissas que mais movem o resultado.
 
+**App online:** https://viabilidade-imobiliaria.streamlit.app
+
 > Todos os dados do repositório são **fictícios** e ilustrativos. Não representam nenhuma empresa ou empreendimento real.
 
 ![Visão geral do app](docs/img/app_visao_geral.png)
