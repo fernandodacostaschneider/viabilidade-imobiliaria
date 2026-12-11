@@ -1,0 +1,57 @@
+# ----------------------------------------------------------------------------
+# Premissas do caso exemplo: Residencial Ipê (EMPREENDIMENTO FICTÍCIO)
+# Todos os números são ilustrativos e não representam nenhuma empresa real.
+#
+# Convenções:
+# - Valores em R$ de moeda constante da data-base (sem inflação).
+# - Percentuais em fração decimal: 0.10 = 10%.
+# - Meses contados a partir de 0 (mês 0 = data-base).
+# ----------------------------------------------------------------------------
+
+data_base: "2027-01"
+tma_aa: 0.12                      # taxa mínima de atratividade, real ao ano
+
+produto:
+  nome: "Residencial Ipê (fictício)"
+  unidades: 120
+  area_privativa_media_m2: 70
+  preco_m2: 8500                  # R$/m² privativo
+
+cronograma:
+  mes_lancamento: 6
+  mes_inicio_obra: 9
+  duracao_obra_meses: 30
+  defasagem_repasse_meses: 3      # do habite-se ao repasse bancário
+  horizonte_meses: 72
+
+vendas:
+  pct_vendido_lancamento: 0.25    # 25% do estoque vendido no mês do lançamento
+  vso_mensal_obra: 0.06           # vendas sobre oferta por mês, durante a obra
+  vso_mensal_pos_entrega: 0.12    # vendas sobre oferta por mês, unidade pronta
+
+recebimento:
+  pct_ato: 0.10                   # sinal no mês da venda
+  pct_mensais_obra: 0.20          # parcelas mensais até a entrega (inclui chaves)
+  pct_repasse: 0.70               # financiamento bancário do comprador no repasse
+  pct_ato_pronto: 0.20            # sinal de unidade vendida após a entrega
+
+custos:
+  terreno: 7000000
+  parcelas_terreno: 3
+  projetos_legalizacao: 2100000
+  custo_obra: 36500000
+  pct_comissao_vgv: 0.04
+  pct_marketing_vgv: 0.02
+  pct_administracao_receita: 0.03
+  # Premissa simplificada: 4% = RET (Lei 10.931/2004, art. 4º) na redação vigente
+  # até 31/12/2026. Com a LC 214/2025, o RET passa a 1,92% (IRPJ + CSLL) a partir
+  # de 2027 e CBS/IBS entram pelo regime específico de bens imóveis. Ajuste aqui a
+  # carga efetiva que o seu caso exigir. Ver docs/metodologia.md.
+  aliquota_tributos_receita: 0.04
+
+financiamento:
+  ativo: true
+  pct_custo_obra: 0.60            # parcela da obra financiada pelo banco
+  defasagem_liberacao_meses: 6    # 1ª liberação 6 meses após o início da obra
+  taxa_juros_aa: 0.08             # real ao ano (ilustrativa)
+  capitalizar_juros: false        # false = juros pagos mensalmente
