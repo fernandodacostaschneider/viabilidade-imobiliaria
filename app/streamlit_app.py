@@ -34,10 +34,12 @@ from viabilidade import (  # noqa: E402
 from viabilidade.formatacao import brl, brl_milhoes, pct  # noqa: E402
 from viabilidade.premissas import premissas_para_dict  # noqa: E402
 from viabilidade.relatorio import gerar_excel_bytes  # noqa: E402
+from viabilidade import tema  # noqa: E402
 
 ARQUIVO_PADRAO = RAIZ / "dados" / "premissas_exemplo.yaml"
 
 st.set_page_config(page_title="Viabilidade imobiliária", page_icon="🏗️", layout="wide")
+st.html(tema.CSS_INDICADORES)
 
 
 # --------------------------------------------------------------------------- #
@@ -181,15 +183,23 @@ def barra_lateral(base: dict) -> dict:
 # --------------------------------------------------------------------------- #
 def grafico_fluxo(fluxo: pd.DataFrame) -> go.Figure:
     fig = go.Figure()
-    fig.add_bar(x=fluxo.index, y=fluxo["fluxo_projeto"] / 1e6, name="Fluxo do mês (projeto)", marker_color="#9DB4C0")
+    fig.add_bar(
+        x=fluxo.index,
+        y=fluxo["fluxo_projeto"] / 1e6,
+        name="Fluxo do mês (projeto)",
+        marker_color=tema.FLUXO_MES,
+    )
     fig.add_scatter(
-        x=fluxo.index, y=fluxo["saldo_acumulado_projeto"] / 1e6, name="Acumulado projeto", line=dict(color="#1F4E79")
+        x=fluxo.index,
+        y=fluxo["saldo_acumulado_projeto"] / 1e6,
+        name="Acumulado projeto",
+        line=dict(color=tema.ACUMULADO_PROJETO, width=2),
     )
     fig.add_scatter(
         x=fluxo.index,
         y=fluxo["saldo_acumulado_acionista"] / 1e6,
         name="Acumulado acionista",
-        line=dict(color="#C0504D", dash="dash"),
+        line=dict(color=tema.ACUMULADO_ACIONISTA, width=2, dash="dash"),
     )
     fig.update_layout(
         xaxis_title="Mês", yaxis_title="R$ milhões", hovermode="x unified", legend=dict(orientation="h", y=-0.2)
@@ -198,15 +208,21 @@ def grafico_fluxo(fluxo: pd.DataFrame) -> go.Figure:
 
 
 def grafico_vendas(fluxo: pd.DataFrame) -> go.Figure:
+    """Vendas do mês e estoque no mesmo eixo, os dois em unidades."""
     fig = go.Figure()
-    fig.add_bar(x=fluxo.index, y=fluxo["unidades_vendidas"], name="Unidades vendidas", marker_color="#9DB4C0")
-    fig.add_scatter(x=fluxo.index, y=fluxo["estoque_final"], name="Estoque", yaxis="y2", line=dict(color="#1F4E79"))
-    fig.update_layout(
-        xaxis_title="Mês",
-        yaxis=dict(title="Vendas no mês"),
-        yaxis2=dict(title="Estoque", overlaying="y", side="right"),
-        legend=dict(orientation="h", y=-0.2),
+    fig.add_bar(
+        x=fluxo.index,
+        y=fluxo["unidades_vendidas"],
+        name="Unidades vendidas no mês",
+        marker_color=tema.VENDAS_MES,
     )
+    fig.add_scatter(
+        x=fluxo.index,
+        y=fluxo["estoque_final"],
+        name="Estoque no fim do mês",
+        line=dict(color=tema.ESTOQUE, width=2),
+    )
+    fig.update_layout(xaxis_title="Mês", yaxis_title="Unidades", legend=dict(orientation="h", y=-0.2))
     return fig
 
 
@@ -220,10 +236,11 @@ def grafico_tornado(tor: pd.DataFrame) -> go.Figure:
         base=base,
         orientation="h",
         name="Pior caso",
-        marker_color="#C0504D",
+        marker_color=tema.PIOR_CASO,
         text=tor["choque_pior"],
         textposition="inside",
         textangle=0,
+        insidetextfont=dict(color=tema.TEXTO),
     )
     fig.add_bar(
         y=tor["variavel"],
@@ -231,10 +248,11 @@ def grafico_tornado(tor: pd.DataFrame) -> go.Figure:
         base=base,
         orientation="h",
         name="Melhor caso",
-        marker_color="#4F81BD",
+        marker_color=tema.MELHOR_CASO,
         text=tor["choque_melhor"],
         textposition="inside",
         textangle=0,
+        insidetextfont=dict(color=tema.BRANCO),
     )
     fig.add_vline(x=base, line_dash="dot")
     fig.update_layout(
@@ -264,16 +282,19 @@ def main() -> None:
         st.stop()
 
     st.subheader(p.produto.nome)
-    l1 = st.columns(4)
-    l1[0].metric("VGV", brl_milhoes(r.vgv))
-    l1[1].metric("Resultado do projeto", brl_milhoes(r.resultado_projeto))
-    l1[2].metric("Margem líquida", pct(r.margem_liquida))
-    l1[3].metric("TIR do projeto (real a.a.)", pct(r.tir_projeto_aa))
-    l2 = st.columns(4)
-    l2[0].metric(f"VPL na TMA de {pct(p.tma_aa, 0)}", brl_milhoes(r.vpl_projeto))
-    l2[1].metric(f"Exposição máxima do projeto (mês {r.mes_exposicao_projeto})", brl_milhoes(r.exposicao_projeto))
-    l2[2].metric(f"Exposição com financiamento (mês {r.mes_exposicao_acionista})", brl_milhoes(r.exposicao_acionista))
-    l2[3].metric("TIR do acionista (real a.a.)", pct(r.tir_acionista_aa))
+    with st.container(key="indicadores"):
+        l1 = st.columns(4)
+        l1[0].metric("VGV", brl_milhoes(r.vgv))
+        l1[1].metric("Resultado do projeto", brl_milhoes(r.resultado_projeto))
+        l1[2].metric("Margem líquida", pct(r.margem_liquida))
+        l1[3].metric("TIR do projeto (real a.a.)", pct(r.tir_projeto_aa))
+        l2 = st.columns(4)
+        l2[0].metric(f"VPL na TMA de {pct(p.tma_aa, 0)}", brl_milhoes(r.vpl_projeto))
+        l2[1].metric(f"Exposição máxima do projeto (mês {r.mes_exposicao_projeto})", brl_milhoes(r.exposicao_projeto))
+        l2[2].metric(
+            f"Exposição com financiamento (mês {r.mes_exposicao_acionista})", brl_milhoes(r.exposicao_acionista)
+        )
+        l2[3].metric("TIR do acionista (real a.a.)", pct(r.tir_acionista_aa))
 
     if r.vpl_projeto < 0:
         st.error("VPL negativo: nas premissas atuais o projeto não remunera a TMA.")
