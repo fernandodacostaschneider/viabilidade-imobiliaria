@@ -1,5 +1,5 @@
 # Tema do app: paleta da GPL Incorporadora (logotipo e interface de
-# gplincorporadora.com.br) e fonte Lato. Para voltar ao visual padrão do
+# gplincorporadora.com.br), ocre de apoio nos gráficos e fonte Lato. Para voltar ao visual padrão do
 # Streamlit, apague o bloco [theme].
 [theme]
 base = "light"
@@ -8,4 +8,4 @@ backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#EEF1EC"
 textColor = "#212529"
 font = "Lato:https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap"
-chartCategoricalColors = ["#3B5244", "#7D8E78", "#AFBCAA"]
+chartCategoricalColors = ["#3B5244", "#B08D3E", "#7D8E78", "#AFBCAA"]
